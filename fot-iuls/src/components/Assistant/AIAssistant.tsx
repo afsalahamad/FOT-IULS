@@ -277,7 +277,7 @@ export const AIAssistant: React.FC = () => {
                 <img src={logoTransparent} alt="IULS Logo" className="header-logo-img" />
               </div>
               <div className="assistant-header-titles">
-                <h3>IULS Scholar AI</h3>
+                <h3 style={{ color: "white", fontSize: "15px", fontWeight: "bold" }}>IULS Scholar AI</h3>
                 <div className="assistant-status-row">
                   <span className="status-dot"></span>
                   <span>Academic Companion • Ready</span>
