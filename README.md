@@ -30,34 +30,65 @@ The platform unifies semantic book discovery, interactive digital reading, AI-as
 |  SentenceTransformers  |                            |   Google Gemini API   |
 |   Vector Search Engine|                            |  gemini-3.5-flash-lite|
 | (all-MiniLM-L6-v2)    |                            |   (IULS Scholar AI)   |
-+-----------------------+                            +-----------------------+
++-----------------------+                            +-----------+-----------+
+                                                                 |
+                                                    (Offline / Fallback Option)
+                                                                 v
+                                                     +-----------------------+
+                                                     |     Local Ollama      |
+                                                     |     (llama3.1:8b)     |
+                                                     |   Chapter & Book Q&A  |
+                                                     +-----------------------+
 ```
 
 ---
 
 ## Core Features
 
-1. **Curated Library Catalog & Semantic Search**:
+1. **Curated Library Catalog & Semantic Search (`#library`)**:
    - Query 8,500+ textbooks, faculty course reserves, and research publications.
-   - Vector-based semantic suggestions and scope filters (Title, Author, ISBN, Subject).
+   - Vector-based semantic suggestions and multi-scope filters (Title, Author, ISBN, Subject).
+   - Advanced filters for publication year range and language.
+   - Instant book bookmarking into personal student library collections with 1-click toggle.
 
-2. **Digital Reading Mode & AI Summary**:
-   - Chapter navigation, reading progress tracking, and adjustable typography.
+2. **Digital Reading Mode & Grounded AI Q&A (`#reading`)**:
+   - Chapter navigation, reading progress tracking, and adjustable typography (Inter / Merriweather).
    - **AI Chapter Summarizer**: Key thesis takeaways, concept glossaries, and chapter Q&A.
+   - **Grounded Chapter Q&A (`/api/assistant/book-qa`)**: Ask questions directly about the active chapter and book abstract with context-aware responses powered by Google Gemini and local Ollama fallback.
 
 3. **IULS Scholar AI (Floating Academic Assistant)**:
-   - Powered by Google Gemini (`gemini-3.5-flash-lite`).
-   - Accessible anywhere via a bottom-right floating widget.
-   - **Academic Doubt Clearing**: Step-by-step explanations for technical, mathematical, and coding concepts.
-   - **Catalog-Aware Recommendations**: Recommends actual library titles with direct 1-click links (`#reading?id=...`).
-   - **Study Mentoring & Motivation**: Practical time-management and stress-relief guidance for exams.
+   - Powered by Google Gemini (`gemini-3.5-flash-lite`) with local Ollama fallback.
+   - Bottom-right floating launcher with institutional branding, online status dot, and interactive greeting speech bubble (*"Assistant is waiting for you"*).
+   - **Academic Doubt Clearing**: Step-by-step explanations for technical, mathematical, and coding concepts without casual emojis (strict academic guidelines).
+   - **Catalog-Aware Recommendations**: Recommends actual library titles with direct 1-click in-chat reader links (`[Read Title](#reading?id=...)`) featuring custom book icons.
+   - **Quick Starter Prompts**: Instant prompt chips for common academic needs (Deep Learning, Time Complexity/Big O, Exam Motivation, Thesis Abstract structuring).
+   - **Session-Persisted Conversations**: Automatically saves chat history in `sessionStorage` across page navigation with 1-click reset.
+   - **Authentication Aware**: Guides guest visitors to register/log in to unlock complete library AI features.
 
-4. **Academic Community Platform**:
-   - Dedicated university discussion board (`#community`) across 8 academic faculties.
-   - Role badges (`Student`, `Lecturer`, `Researcher`), likes, threaded comments, and resource attachments.
+4. **Student Academic Dashboard (`#student-dashboard`)**:
+   - **Overview Tab**: Personal scholar profile, department info, and quick academic statistics.
+   - **My Research Tab**: Submit research papers with PDF manuscript attachments, monitor peer-review status (`Pending`, `Approved`, `Rejected`), and view reviewer feedback.
+   - **Saved Library Tab**: Quick access to saved books with reading links and full-text downloads.
+   - **Personal Notes Tab**: Create, edit, and manage study notes linked to library textbooks.
 
-5. **Document Analysis Reader**:
-   - Upload PDF or text documents for local chapter analysis and question-answering.
+5. **Administrative Management Portal (`#admin`)**:
+   - Role-protected administrative workspace (`isAdmin` check).
+   - **Overview Tab**: Real-time platform metrics, active user counts, catalog volume, and research stats.
+   - **Catalog Management**: Add, edit, or delete catalog titles; upload and parse PDF books directly.
+   - **Research Paper Review**: Institutional peer-review interface to review submitted student papers, download manuscript files, and assign Approve / Reject decisions with feedback.
+   - **Users & Role Governance**: Manage institutional accounts and promote roles (`student`, `lecturer`, `researcher`, `admin`).
+   - **Bulk Book Upload (`#bulk-books`)**: High-volume book catalog import via CSV template parsing with client-side syntax validation and preview.
+
+6. **Institutional Research Repository (`#research`)**:
+   - Browse faculty-approved research papers and academic publications across departments.
+   - Download research manuscript PDFs and copy citations for academic bibliographies.
+
+7. **Academic Community Platform (`#community`)**:
+   - Dedicated university discussion board across 8 academic faculties.
+   - Academic role badges (`Student`, `Lecturer`, `Researcher`), likes, threaded comments, and resource attachments.
+
+8. **Document Analysis Reader (`#reader`)**:
+   - Upload personal PDF or text documents for local chapter analysis and automated question-answering.
 
 ---
 
@@ -196,16 +227,16 @@ FOT-IULS/
 │   │   ├── .env                    # Environment secrets (ignored by git)
 │   │   ├── .env.example            # Sample configuration template
 │   │   ├── main.py                 # FastAPI application entry & search engine
-│   │   ├── assistant.py            # IULS Scholar AI (Gemini integration router)
+│   │   ├── assistant.py            # IULS Scholar AI (Gemini & Ollama router)
 │   │   ├── reader.py               # Document & reading mode router
-│   │   ├── catalog.py              # Library catalog loader
-│   │   ├── books.json              # Mock institutional book database
+│   │   ├── catalog.py              # Library catalog loader & indexer
+│   │   ├── books.json              # Institutional book database
 │   │   └── requirements.txt        # Python backend dependencies
 │   │
 │   ├── src/                        # React Frontend Source
 │   │   ├── components/
 │   │   │   ├── Assistant/          # IULS Scholar AI Floating Widget
-│   │   │   │   ├── AIAssistant.tsx # Interactive chat component
+│   │   │   │   ├── AIAssistant.tsx # Interactive chat component & launcher
 │   │   │   │   ├── AIAssistant.css # Modern academic styling
 │   │   │   │   ├── assistantApi.ts # Backend API client
 │   │   │   │   └── types.ts        # Message and prompt definitions
@@ -218,12 +249,27 @@ FOT-IULS/
 │   │   │
 │   │   ├── Pages/                  # Primary Page Views
 │   │   │   ├── Home.tsx            # Main University Portal
+│   │   │   ├── Library.tsx         # Catalog Browsing & Filtered Search
+│   │   │   ├── Research.tsx        # Institutional Research Paper Repository
 │   │   │   ├── Reading.tsx         # Digital Book Reader & AI Chapter View
 │   │   │   ├── Reader.tsx          # Document Upload & Local AI Reader
 │   │   │   ├── Community.tsx       # Academic Community Platform
+│   │   │   ├── StudentDashboard.tsx# Student Workspace (Research, Wishlist, Notes)
+│   │   │   ├── Admin.tsx           # Admin Portal (Catalog CRUD, Paper Review, Users)
+│   │   │   ├── bulk_books.tsx      # CSV Bulk Book Ingestion & Validation
 │   │   │   ├── Login.tsx           # Student & Staff Single Sign-On
 │   │   │   ├── Signup.tsx          # Institutional Registration
 │   │   │   └── EditProfile.tsx     # Scholar Profile Management
+│   │   │
+│   │   ├── context/                # Application Context Providers
+│   │   │   └── useAuth.tsx         # Authentication & role-based access context
+│   │   │
+│   │   ├── lib/                    # API Services & Backend Integration
+│   │   │   ├── catalogService.ts   # Catalog API & semantic search client
+│   │   │   └── workspaceService.ts # Student research, notes & admin APIs
+│   │   │
+│   │   ├── types/                  # TypeScript Data Models
+│   │   │   └── book.ts             # Book, chapter & catalog interfaces
 │   │   │
 │   │   ├── data/                   # Static data reserves & initial states
 │   │   │   ├── booksData.ts        # Curated library catalog
