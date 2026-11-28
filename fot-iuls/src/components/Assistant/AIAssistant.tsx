@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { ChatMessage, QuickPrompt } from './types';
 import { sendChatMessage } from './assistantApi';
 import logoTransparent from '../../assets/logo-transparent.png';
+import { useAuth } from '../../context/useAuth';
 import './AIAssistant.css';
 
 const QUICK_PROMPTS: QuickPrompt[] = [
@@ -43,6 +44,7 @@ const INITIAL_GREETING: ChatMessage = {
 };
 
 export const AIAssistant: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [showBubble, setShowBubble] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
@@ -96,6 +98,19 @@ export const AIAssistant: React.FC = () => {
     const nextMessages = [...messages, userMsg];
     setMessages(nextMessages);
     setInputValue('');
+
+    // Access control: if not authenticated, prompt user to log in to continue
+    if (!isAuthenticated) {
+      const guestReply: ChatMessage = {
+        id: generateMsgId('bot'),
+        role: 'assistant',
+        text: 'I love your interest in the IULS Academic Library! Please [log in or create an account](#login) to continue chatting with Scholar AI and accessing full library resources.',
+        timestamp: getFormattedTime(),
+      };
+      setMessages([...nextMessages, guestReply]);
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -352,7 +367,11 @@ export const AIAssistant: React.FC = () => {
               ref={inputRef}
               type="text"
               className="assistant-input-box"
-              placeholder="Ask an academic doubt, request books, or ask for advice..."
+              placeholder={
+                isAuthenticated
+                  ? 'Ask an academic doubt, request books, or ask for advice...'
+                  : 'Log in to chat with Scholar AI...'
+              }
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               disabled={isLoading}

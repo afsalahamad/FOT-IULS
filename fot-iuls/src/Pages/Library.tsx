@@ -140,8 +140,15 @@ export function Library({
 
   const handleSelectSuggestion = (suggestion: Suggestion) => {
     if (suggestion.group === "Books") {
-      if (onSelectBook) onSelectBook(suggestion.id);
-      else window.location.hash = `#reading?id=${suggestion.id}`;
+      if (onSelectBook) {
+        onSelectBook(suggestion.id);
+      } else {
+        if (!isAuthenticated) {
+          window.location.hash = "#login";
+          return;
+        }
+        window.location.hash = `#reading?id=${suggestion.id}`;
+      }
     } else if (suggestion.group === "Authors") {
       window.location.hash = `#library?${new URLSearchParams({
         q: suggestion.label,

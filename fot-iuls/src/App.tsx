@@ -67,6 +67,10 @@ function App() {
    }, [hash]);
 
    const handleSelectBook = (bookId: string) => {
+      if (!isAuthenticated) {
+         window.location.hash = '#login';
+         return;
+      }
       setSelectedBookId(bookId);
       window.location.hash = `#reading?id=${encodeURIComponent(bookId)}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -107,6 +111,9 @@ function App() {
       }
 
       if (hash === '#student-dashboard') {
+         if (!authLoading && !isAuthenticated) {
+            return <Login />;
+         }
          return <StudentDashboard profileName={displayName} />;
       }
 
@@ -157,10 +164,16 @@ function App() {
       }
 
       if (hash === '#reader' || hash.startsWith('#reader')) {
+         if (!authLoading && !isAuthenticated) {
+            return <Login />;
+         }
          return <ReaderPage />;
       }
 
       if (hash.startsWith('#reading') || hash.startsWith('#read')) {
+         if (!authLoading && !isAuthenticated) {
+            return <Login />;
+         }
          return (
             <Reading
                bookId={selectedBookId}
@@ -183,10 +196,16 @@ function App() {
       );
    };
 
+   const isAuthPage =
+      hash === '#login' ||
+      hash.startsWith('#login?') ||
+      hash === '#signup' ||
+      hash.startsWith('#signup?');
+
    return (
       <>
          {renderCurrentPage()}
-         <AIAssistant />
+         {!isAuthPage && <AIAssistant />}
       </>
    );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
+import { useAuth } from "../context/useAuth";
 import {
   downloadResearchPaperFile,
   fetchApprovedResearchPapers,
@@ -13,6 +14,7 @@ interface ResearchProps {
 }
 
 export function Research({ profileName = "Guest" }: ResearchProps) {
+  const { isAuthenticated } = useAuth();
   const [selectedField, setSelectedField] = useState<string>("All");
   const [papers, setPapers] = useState<ResearchPaper[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +52,10 @@ export function Research({ profileName = "Guest" }: ResearchProps) {
       : papers.filter((p) => p.field === selectedField);
 
   const handleDownload = async (paper: ResearchPaper) => {
+    if (!isAuthenticated) {
+      window.location.hash = "#login";
+      return;
+    }
     try {
       await downloadResearchPaperFile(paper);
       setErrorMessage("");
